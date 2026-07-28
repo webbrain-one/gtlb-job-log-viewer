@@ -6,7 +6,7 @@ import { ReactComponent as ArrowRight } from "./arrow-right.svg";
 import { ReactComponent as ArrowDown } from "./arrow-down.svg";
 
 // const startRegex = /section_start:(?<startTimestamp>\d+):(?<sectionName>.+)\re\[0K(?<sectionHeader>.+)?/;
-const startRegex = /section_start:(?<startTimestamp>\d+):(?<sectionName>.+)/;
+const startRegex = /section_start:(?<startTimestamp>\d+):(?<sectionName>[^\[\r\n]+)(?:\[(?<sectionOptions>[^\]]*)\])?/;
 
 // const endRegex = /section_end:(?<endTimestamp>\d+):(?<sectionName>.+)\re\[0K/;
 const endRegex = /section_end:(?<endTimestamp>\d+):(?<sectionName>.+)/;
@@ -76,18 +76,18 @@ function Parser(props) {
     if (!openMatched && !closeMatched) {
       lastGroup.lines.push(line);
     } else if (openMatched) {
-      const { startTimestamp, sectionName, sectionHeader } = openMatched.groups;
+      const { startTimestamp, sectionName, sectionOptions } = openMatched.groups;
 
       groupBeSection.push({
         startTimestamp,
         sectionName,
         lines: [],
-        sectionHeader,
+        sectionOptions,
       });
     } else if (closeMatched) {
       const { endTimestamp, sectionName } = closeMatched.groups;
 
-      if (lastGroup.sectionName === sectionName) {
+      if (lastGroup.sectionName?.trim() === sectionName?.trim()) {
         lastGroup.endTimestamp = endTimestamp;
       }
     }
